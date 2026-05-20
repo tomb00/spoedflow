@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="nl" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Psychiatrische Spoedflow — UPC KU Leuven</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600&family=IBM+Plex+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+[data-theme="light"] {
+  --bg:#f5f4f0; --surface:#ffffff; --surface2:#f0eeea; --border:#e2dfd8; --border2:#c5c0b8;
+  --text:#1c1b18; --text2:#5a5750; --text3:#9a9790; --accent:#1d50c8;
+  --ok:#5a8f1a; --ok-bg:#f0f8e6; --ok-bd:#a8d46a; --ok-tx:#3a5a12;
+  --bot:#d42020; --bot-bg:#fef2f2; --bot-bd:#f8a0a0; --bot-tx:#8b1515;
+  --gap:#a85008; --gap-bg:#fff8ed; --gap-bd:#f5c860; --gap-tx:#6b3205;
+  --opp:#1545b8; --opp-bg:#eef3ff; --opp-bd:#90b0f5; --opp-tx:#1040a0;
+  --neu:#d4d0c8; --ph-bg:#f7f6f2;
+}
+[data-theme="dark"] {
+  --bg:#0c1525; --surface:#162035; --surface2:#1e2d45; --border:#2a3d58; --border2:#3a5070;
+  --text:#dce6f5; --text2:#8aa0b8; --text3:#556880; --accent:#5a98f0;
+  --ok:#4fcc70; --ok-bg:rgba(20,90,40,.22); --ok-bd:#2a6840; --ok-tx:#90e8a8;
+  --bot:#f07070; --bot-bg:rgba(100,20,20,.28); --bot-bd:#8a2020; --bot-tx:#f5a8a8;
+  --gap:#f0c040; --gap-bg:rgba(90,55,10,.28); --gap-bd:#7a5010; --gap-tx:#f8dea0;
+  --opp:#5a98f0; --opp-bg:rgba(20,50,120,.28); --opp-bd:#1e4090; --opp-tx:#90c0f8;
+  --neu:#2a3d58; --ph-bg:#1e2d45;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'IBM Plex Sans',-apple-system,BlinkMacSystemFont,sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+.topbar{background:var(--surface);border-bottom:1px solid var(--border);padding:14px 28px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50;gap:12px}
+.tl h1{font-size:17px;font-weight:600;color:var(--text);letter-spacing:-.015em}
+.tl p{font-size:10px;color:var(--text3);margin-top:2px;text-transform:uppercase;letter-spacing:.06em}
+.tgl{display:flex;align-items:center;gap:7px;background:var(--surface2);border:1px solid var(--border);border-radius:20px;padding:6px 14px;cursor:pointer;font-size:12px;color:var(--text2);font-family:inherit;transition:all .15s}
+.tgl:hover{color:var(--text);border-color:var(--border2)}
+.main{padding:24px 28px}
+.legend{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+.li{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text2)}
+.ld{width:9px;height:9px;border-radius:50%;flex-shrink:0}
+.s-ok{background:var(--ok)}.s-bot{background:var(--bot)}.s-gap{background:var(--gap)}.s-opp{background:var(--opp)}.s-neu{background:var(--neu)}
+.wrap{overflow-x:auto}
+.grid{display:grid;grid-template-columns:158px repeat(6,minmax(130px,1fr));gap:4px;min-width:960px}
+.ph{background:var(--ph-bg);border:1px solid var(--border);border-radius:8px;padding:10px 8px;text-align:center}
+.ph-n{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--accent)}
+.ph-t{font-size:10px;color:var(--text3);margin-top:2px}
+.ll{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:10px 12px;display:flex;align-items:center;gap:9px}
+.ll span{font-size:11px;font-weight:500;color:var(--text);line-height:1.35}
+.ll-ic{font-size:13px;opacity:.75}
+.cell{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:9px 9px 9px 10px;cursor:pointer;transition:border-color .12s,background .12s;position:relative;min-height:62px}
+.cell:hover{border-color:var(--border2);background:var(--surface2)}
+.cell.active{border:2px solid var(--accent)}
+.cell.neu{opacity:.28;cursor:default;pointer-events:none}
+.sdot{width:8px;height:8px;border-radius:50%;position:absolute;top:9px;right:9px;flex-shrink:0}
+.cact{font-size:11px;color:var(--text);line-height:1.45;padding-right:16px}
+.dp{margin-top:14px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px 24px;display:none}
+.dp.vis{display:block}
+.dp-hdr{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:16px;gap:12px}
+.dp-tl{font-size:16px;font-weight:600;color:var(--text)}
+.dp-mt{font-size:11px;color:var(--text3);margin-top:3px}
+.badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:20px;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;border:1px solid;white-space:nowrap}
+.badge-ok{background:var(--ok-bg);color:var(--ok-tx);border-color:var(--ok-bd)}
+.badge-bot{background:var(--bot-bg);color:var(--bot-tx);border-color:var(--bot-bd)}
+.badge-gap{background:var(--gap-bg);color:var(--gap-tx);border-color:var(--gap-bd)}
+.badge-opp{background:var(--opp-bg);color:var(--opp-tx);border-color:var(--opp-bd)}
+.badge-neu{background:var(--surface2);color:var(--text3);border-color:var(--border)}
+.dg{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.ds h4{font-size:10px;text-transform:uppercase;letter-spacing:.09em;color:var(--text3);margin-bottom:6px;font-weight:600}
+.ds p{font-size:13px;color:var(--text);line-height:1.6}
+.bbox{background:var(--bot-bg);border-left:3px solid var(--bot);padding:10px 12px;border-radius:0 6px 6px 0;font-size:12px;line-height:1.6;color:var(--bot-tx)}
+.obox{background:var(--ok-bg);border-left:3px solid var(--ok);padding:10px 12px;border-radius:0 6px 6px 0;font-size:12px;line-height:1.6;color:var(--ok-tx)}
+.nabox{font-size:12px;color:var(--text3);font-style:italic}
+.cbtn{background:none;border:1px solid var(--border);color:var(--text2);padding:6px 12px;border-radius:6px;cursor:pointer;font-size:12px;font-family:inherit}
+.cbtn:hover{color:var(--text);border-color:var(--border2)}
+.insights{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:20px}
+.ic{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px}
+.ic h4{font-size:10px;text-transform:uppercase;letter-spacing:.09em;color:var(--text3);margin-bottom:6px;font-weight:600}
+.ic-n{font-family:'IBM Plex Serif',Georgia,serif;font-size:30px;color:var(--text);line-height:1;margin-bottom:5px}
+.ic-t{font-size:12px;color:var(--text2);line-height:1.55}
+.sttl{font-size:10px;text-transform:uppercase;letter-spacing:.09em;color:var(--text3);margin:22px 0 12px;font-weight:600}
+.footer{margin-top:32px;padding-top:16px;border-top:1px solid var(--border);font-size:11px;color:var(--text3);line-height:1.6}
+@media(max-width:700px){.insights{grid-template-columns:1fr}.dg{grid-template-columns:1fr}.tl p{display:none}}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="tl">
+    <h1>Psychiatrische Spoedflow</h1>
+    <p>UPC KU Leuven &nbsp;·&nbsp; Procesoptimalisatie &nbsp;·&nbsp; Hypothesekader</p>
+  </div>
+  <button class="tgl" id="tgl" onclick="toggleTheme()">🌙 Donker</button>
+</div>
+
+<div class="main">
+  <div class="legend">
+    <div class="li"><div class="ld s-ok"></div>Vlot verloop</div>
+    <div class="li"><div class="ld s-bot"></div>Kritisch knelpunt</div>
+    <div class="li"><div class="ld s-gap"></div>Aandachtspunt</div>
+    <div class="li"><div class="ld s-opp"></div>Samenwerkingskans</div>
+  </div>
+
+  <div class="wrap">
+    <div class="grid" id="grid"></div>
+  </div>
+
+  <div class="dp" id="dp">
+    <div class="dp-hdr">
+      <div>
+        <div class="dp-tl" id="dp-tl"></div>
+        <div class="dp-mt" id="dp-mt"></div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;flex-shrink:0">
+        <span class="badge" id="dp-bg"></span>
+        <button class="cbtn" onclick="closeD()">✕ Sluiten</button>
+      </div>
+    </div>
+    <div class="dg">
+      <div class="ds"><h4>Activiteit</h4><p id="dp-ac"></p></div>
+      <div class="ds"><h4>Betrokkenen</h4><p id="dp-wh"></p></div>
+    </div>
+    <div class="dg" style="margin-top:12px">
+      <div class="ds"><h4>Knelpunt / gap</h4><div id="dp-bo"></div></div>
+      <div class="ds"><h4>Optimalisatie</h4><div id="dp-op"></div></div>
+    </div>
+  </div>
+
+  <p class="sttl">Strategische inzichten</p>
+  <div class="insights">
+    <div class="ic">
+      <h4>Primair knelpunt</h4>
+      <div class="ic-n">1–3u</div>
+      <div class="ic-t">Wachttijd op psychiater on-call na triage. Grootste hefboom voor doorlooptijdreductie.</div>
+    </div>
+    <div class="ic">
+      <h4>Bedbeschikbaarheid</h4>
+      <div class="ic-n">4–24u</div>
+      <div class="ic-t">Verblijfsduur op spoed wachtend op bed. Short-stay / 23u-unit als structurele tussenoplossing.</div>
+    </div>
+    <div class="ic">
+      <h4>Dubbele anamnese</h4>
+      <div class="ic-n">×2</div>
+      <div class="ic-t">Patiënt vertelt verhaal tweemaal. SBAR-overdrachtsprotocol als structuuroplossing.</div>
+    </div>
+  </div>
+
+  <div class="footer">
+    Gegenereerd op 20 mei 2026 &nbsp;·&nbsp; Hypothesekader gebaseerd op internationale literatuur &nbsp;·&nbsp;
+    Validatie met betrokken teams aangewezen vóór implementatie
+  </div>
+</div>
+
+<script>
+const ph=[
+  {id:'aankomst',name:'Aankomst',time:'0–15 min'},
+  {id:'triage',name:'Triage',time:'15–45 min'},
+  {id:'assessment',name:'Initieel assessment',time:'30–120 min'},
+  {id:'stabilisatie',name:'Stabilisatie',time:'1–6 uur'},
+  {id:'besluit',name:'Besluitvorming',time:'variabel'},
+  {id:'uitstroom',name:'Uitstroom',time:'30–120 min'}
+];
+const ln=[
+  {id:'patient',name:'Patiënt & familie',ic:'👤'},
+  {id:'urgentie',name:'Dienst urgentie',ic:'🏥'},
+  {id:'psychiatrie',name:'Psychiater on-call',ic:'🧠'},
+  {id:'verpleging',name:'Verpleging psychiatrie',ic:'💊'},
+  {id:'ondersteuning',name:'Ondersteunende diensten',ic:'📋'}
+];
+const sl={ok:'Vlot verloop',bot:'Kritisch knelpunt',gap:'Aandachtspunt',opp:'Samenwerkingskans',neu:'Niet actief'};
+const cd={
+  aankomst:{
+    patient:{a:'Aanmelding aan balie',w:'Patiënt, begeleider, evt. politie',s:'gap',
+      b:'Psychiatrische patiënten melden zich aan in generieke wachtzaal, zonder afgeschermde of aangepaste opvang.',
+      o:'Dedicated ingangsprotocol psychiatrie. Aparte, rustige ontvangstruimte met getraind personeel.'},
+    urgentie:{a:'Registratie & eerste contact',w:'Triageverpleegkundige urgentie',s:'gap',
+      b:'Geen psychiatrie-specifieke screening bij aankomst. Risico op onderschatting van urgentie of onveilige situatie.',
+      o:'First-contact medewerker psychiatrie bij aanmelding. Korte psychiatrische screeningsvragenlijst bij registratie.'},
+    psychiatrie:{a:'—',w:'—',s:'neu',b:null,o:null},
+    verpleging:{a:'—',w:'—',s:'neu',b:null,o:null},
+    ondersteuning:{a:'Administratieve registratie',w:'Onthaal / administratie',s:'gap',
+      b:'Administratieve procedures vertragen de doorstroom. Geen automatische koppeling met psychiatrisch EPD.',
+      o:'Automatische koppeling spoeddossier ↔ psychiatrisch EPD. Vereenvoudigde ontvangstprocedure psychiatrie.'}
+  },
+  triage:{
+    patient:{a:'Wachten na triage',w:'Patiënt (alleen of begeleid)',s:'bot',
+      b:'Wachtzaal niet geschikt voor psychiatrische patiënten. Somatische omgeving, lawaai en externe triggers aanwezig.',
+      o:'Dedicated psychiatrische observatieruimte: rustig, veilig, laagprikkelend en afgeschermd van somatische spoed.'},
+    urgentie:{a:'Manchester Triage (MTS)',w:'Triageverpleegkundige urgentie',s:'bot',
+      b:'MTS is beperkt gevalideerd voor psychiatrische presentaties. Structureel risico op onderschatting of foutieve prioritering.',
+      o:'Aanvullend psychiatrisch triage-instrument (START-M, STAMP). Gerichte training triageverpleegkundigen psychiatrische urgentie.'},
+    psychiatrie:{a:'Telefonisch consult (ad hoc)',w:'Psychiater on-call',s:'gap',
+      b:"Laagdrempelig consult niet altijd beschikbaar of gecultiveerd. Geen formeel protocol aanwezig.",
+      o:"Protocol voor vroegtijdig psychiatrisch consult bij triagedilemma's. Drempel structureel verlagen."},
+    verpleging:{a:'—',w:'—',s:'neu',b:null,o:'Vroege betrokkenheid verpleging psychiatrie in triagefase overwegen als piloot.'},
+    ondersteuning:{a:'—',w:'—',s:'neu',b:null,o:null}
+  },
+  assessment:{
+    patient:{a:'Meerdere gesprekken & onderzoek',w:'Patiënt',s:'bot',
+      b:'Dubbele anamnese: urgentiearts én psychiater bevragen patiënt apart. Belastend en potentieel destabiliserend.',
+      o:'Gestructureerde informatiedeling via SBAR. Patiënt hoeft verhaal eenmaal te vertellen; overdracht tussen hulpverleners.'},
+    urgentie:{a:'Somatisch assessment',w:'Spoedarts urgentie',s:'opp',b:null,
+      o:'Parallelle uitvoering met psychiatrische intake. Formeel gezamenlijk overlegmoment na assessment als standaard invoeren.'},
+    psychiatrie:{a:'Psychiatrische intake & risicotaxatie',w:'Psychiater on-call',s:'bot',
+      b:'Wachttijd op psychiater on-call: gemiddeld 1–3 uur. Geen gestandaardiseerd intake-instrument beschikbaar.',
+      o:'Gestructureerde intake (HoNOS, risicotaxatie-instrument). Pre-screening door psychiatrisch verpleegkundige vóór komst psychiater.'},
+    verpleging:{a:'Observatie & veiligheidsmonitoring',w:'Verpleegkundige (urgentie of psychiatrie)',s:'ok',
+      b:'Niet altijd psychiatrisch verpleegkundige beschikbaar op spoedafdeling.',
+      o:'Systematische observatieschaal (BVC, STAMP) als standaard. Psychiatrisch verpleegkundige als vaste rol in spoedteam.'},
+    ondersteuning:{a:'Lab, toxicologie, beeldvorming',w:'Lab, radioloog',s:'ok',
+      b:'Wachttijden op labresultaten kunnen psychiatrische beoordeling vertragen.',
+      o:'Point-of-care testing voor basisparameters (sneltests ter plaatse).'}
+  },
+  stabilisatie:{
+    patient:{a:'Observatie, de-escalatie, medicatie',w:'Patiënt',s:'bot',
+      b:'Observatieruimte spoed niet afgestemd op psychiatrische noden: overmatige prikkels, gebrek aan privacy, somatische setting.',
+      o:'Dedicated psychiatrische observatieruimte of short-stay unit (23u-model). Laagprikkelende, veilige omgeving als standaard.'},
+    urgentie:{a:'Somatische opvolging (indien relevant)',w:'Spoedarts urgentie',s:'opp',b:null,
+      o:'Protocol gedeelde verantwoordelijkheid somatisch/psychiatrisch in observatiefase. Consulteerbaar, eindverantwoordelijkheid bij psychiatrie.'},
+    psychiatrie:{a:'Crisisinterventie & crisisplan',w:'Psychiater on-call',s:'bot',
+      b:'Geen gestandaardiseerd crisisplan-format beschikbaar. Beperkte beschikbaarheid psychiater buiten kantooruren.',
+      o:'Gestandaardiseerd crisisplan-template invoeren. Telepsychiatrie buiten piektijden. Protocollaire beschikbaarheid garanderen.'},
+    verpleging:{a:'De-escalatie & medicatietoediening',w:'Verpleegkundige psychiatrie',s:'ok',
+      b:'Niet altijd psychiatrisch verpleegkundige aanwezig op spoedafdeling.',
+      o:'Psychiatrisch verpleegkundige als vaste schakel in spoedteam. De-escalatieprotocol (NVAGG of equivalent) invoeren.'},
+    ondersteuning:{a:'Sociale anamnese & familiecontact',w:'Maatschappelijk werker, sociale dienst',s:'gap',
+      b:'Sociale anamnese vaak laat of onvolledig opgenomen. Familiecontact niet gestructureerd ingepland.',
+      o:'Vroeg inschakelen sociale dienst. Gestructureerd familiemoment als standaardprotocol in stabilisatiefase.'}
+  },
+  besluit:{
+    patient:{a:'Informering over plan',w:'Patiënt, familie',s:'gap',
+      b:"Gedeelde besluitvorming niet altijd haalbaar in acute context. Crisiskaart / advance directive niet standaard geraadpleegd.",
+      o:'Crisiskaart standaard raadplegen bij besluitvorming. Gestructureerd communicatieprotocol bij overdracht van beslissing.'},
+    urgentie:{a:'Formele overdracht verantwoordelijkheid',w:'Spoedarts → psychiater',s:'gap',
+      b:'Overdrachtsmoment niet altijd geformaliseerd. Risico op informatieverlies en onduidelijke verantwoordelijkheid.',
+      o:'SBAR-gebaseerde overdracht als verplicht protocol. Overdracht geregistreerd in EPD als standaard.'},
+    psychiatrie:{a:'Beslissing: opname / ambulant / transfer',w:'Psychiater on-call',s:'bot',
+      b:'Bedbeschikbaarheid is het grootste structurele knelpunt. Wachttijd op psychiatrisch bed: 4–24 uur of meer.',
+      o:'Vroege activering bedbeheer-protocol bij psychiatrische instroom. Netwerksamenwerking doorverwijzing. Short-stay / 23u-unit als tussenoplossing.'},
+    verpleging:{a:'Voorbereiding transfer of ontslag',w:'Verpleegkundige psychiatrie',s:'ok',b:null,
+      o:'ISBAR-model standaardiseren voor alle overdrachten binnen en buiten de afdeling.'},
+    ondersteuning:{a:'Administratieve voorbereiding',w:'Administratie, sociale dienst',s:'gap',
+      b:'Administratieve processen vertragen effectief ontslag of transfer. Dubbele registratie en papieren procedures.',
+      o:'Digitalisering en standaardisering ontslagdocumentatie. Pre-screening verzekeringsgegevens eerder in het traject.'}
+  },
+  uitstroom:{
+    patient:{a:'Opname / ontslag / transfer',w:'Patiënt, familie',s:'ok',
+      b:'Ontslaggesprek niet altijd volledig gevoerd door tijdsdruk op spoed.',
+      o:'Gestructureerd ontslaggesprek met crisisplan en vervolgafspraak als standaard. Nazorgprotocol direct activeren.'},
+    urgentie:{a:'Vrijmaking spoedbed',w:'Verpleging urgentie',s:'ok',b:null,o:null},
+    psychiatrie:{a:'Ontslagbrief & doorverwijzing',w:'Psychiater on-call',s:'gap',
+      b:'Ontslagbrieven soms laat of onvolledig opgemaakt. Geen automatische transmissie naar eerstelijns of ambulante diensten.',
+      o:'Geautomatiseerde ontslagbrief-templates. Digitale transmissie naar huisarts en ambulante diensten als standaard.'},
+    verpleging:{a:'Verpleegkundige overdracht',w:'Verpleegkundige psychiatrie',s:'ok',b:null,
+      o:'ISBAR-overdrachtsprotocol standaardiseren voor continuïteit van zorg bij elke transfer.'},
+    ondersteuning:{a:'Dossierafsluiting & facturatie',w:'Administratie',s:'ok',b:null,o:null}
+  }
+};
+
+let sel=null;
+
+function build(){
+  const g=document.getElementById('grid');
+  g.appendChild(document.createElement('div'));
+  ph.forEach(p=>{
+    const el=document.createElement('div');
+    el.className='ph';
+    el.innerHTML='<div class="ph-n">'+p.name+'</div><div class="ph-t">'+p.time+'</div>';
+    g.appendChild(el);
+  });
+  ln.forEach(l=>{
+    const ll=document.createElement('div');
+    ll.className='ll';
+    ll.innerHTML='<span class="ll-ic">'+l.ic+'</span><span>'+l.name+'</span>';
+    g.appendChild(ll);
+    ph.forEach(p=>{
+      const d=cd[p.id][l.id];
+      const el=document.createElement('div');
+      el.className='cell'+(d.s==='neu'?' neu':'');
+      el.innerHTML='<div class="sdot s-'+d.s+'"></div><div class="cact">'+d.a+'</div>';
+      if(d.s!=='neu') el.addEventListener('click',function(){show(p,l,d,el);});
+      g.appendChild(el);
+    });
+  });
+}
+
+function show(p,l,d,el){
+  if(sel) sel.classList.remove('active');
+  el.classList.add('active');
+  sel=el;
+  document.getElementById('dp-tl').textContent=p.name+' · '+l.name;
+  document.getElementById('dp-mt').textContent='Fase: '+p.name+' ('+p.time+') | Actor: '+l.name;
+  var b=document.getElementById('dp-bg');
+  b.textContent=sl[d.s];
+  b.className='badge badge-'+d.s;
+  document.getElementById('dp-ac').textContent=d.a;
+  document.getElementById('dp-wh').textContent=d.w;
+  document.getElementById('dp-bo').innerHTML=d.b?'<div class="bbox">'+d.b+'</div>':'<div class="nabox">Geen specifiek knelpunt geïdentificeerd.</div>';
+  document.getElementById('dp-op').innerHTML=d.o?'<div class="obox">'+d.o+'</div>':'<div class="nabox">Geen specifieke optimalisatie nodig.</div>';
+  document.getElementById('dp').classList.add('vis');
+  setTimeout(function(){document.getElementById('dp').scrollIntoView({behavior:'smooth',block:'nearest'});},50);
+}
+
+function closeD(){
+  document.getElementById('dp').classList.remove('vis');
+  if(sel){sel.classList.remove('active');sel=null;}
+}
+
+function toggleTheme(){
+  var html=document.documentElement;
+  var isDark=html.getAttribute('data-theme')==='dark';
+  html.setAttribute('data-theme',isDark?'light':'dark');
+  document.getElementById('tgl').textContent=isDark?'🌙 Donker':'☀ Licht';
+}
+
+build();
+</script>
+</body>
+</html>
